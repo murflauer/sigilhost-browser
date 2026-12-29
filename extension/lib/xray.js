@@ -1,6 +1,7 @@
 export const SOCKS_PORT = 10808;
 export const PING_URL = "https://www.gstatic.com/generate_204";
-export const PING_TIMEOUT_MS = 15000;
+// Общий лимит на проверку всех серверов подписки, а не на каждый сервер отдельно.
+export const PING_BUDGET_MS = 10000;
 export const CORE_FALLBACK = "Xray-core";
 export const SUPPORTED_PROTOCOLS = ["vless", "vmess", "trojan", "shadowsocks"];
 

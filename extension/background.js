@@ -1,6 +1,6 @@
 import {
   CORE_FALLBACK,
-  PING_TIMEOUT_MS,
+  PING_BUDGET_MS,
   PING_URL,
   SOCKS_PORT,
   buildPingOutbound,
@@ -19,7 +19,7 @@ const BYPASS = ["localhost", "127.0.0.1", "[::1]", "<local>"];
 const REFRESH_ALARM = "sigilhost-subscription-refresh";
 const REFRESH_MINUTES = 60;
 const UPDATE_ALARM = "sigilhost-client-update";
-const PING_HOST_BASE_TIMEOUT_MS = 30000;
+const PING_CALL_TIMEOUT_MS = PING_BUDGET_MS + 5000;
 const HOST_MISSING =
   "Локальный помощник SigilHost Browser не установлен. Запустите install.ps1 в папке sigilhostbrowser и перезапустите Chrome.";
 const DEFAULTS = {
@@ -466,11 +466,6 @@ function pingValue(value) {
   return Number.isFinite(ms) && ms > 0 ? Math.round(ms) : -1;
 }
 
-function pingTimeoutFor(state) {
-  const uniqueCount = new Set(state.servers.map(serverPingKey)).size;
-  return Math.min(15 * 60 * 1000, PING_HOST_BASE_TIMEOUT_MS + uniqueCount * (PING_TIMEOUT_MS + 3000));
-}
-
 async function pingServers() {
   if (pingInFlight) return pingInFlight;
   pingInFlight = (async () => {
@@ -494,28 +489,45 @@ async function pingServers() {
           key: serverPingKey(server),
           outbound: buildPingOutbound(server),
         }));
-        const timeout = pingTimeoutFor(state);
+        const timeout = PING_CALL_TIMEOUT_MS;
         await chrome.storage.local.set({ pings: {} });
         let writeChain = Promise.resolve();
-        const onProgress = (msg) => {
-          const key = String((msg && msg.key) || "");
-          if (!key) return;
-          const ms = pingValue(msg.ms);
-          pings[key] = ms;
+        let flushQueued = false;
+        // Параллельная проверка присылает результаты почти одновременно: объединяем
+        // записи в storage, чтобы сотня серверов не растягивала завершение проверки.
+        const flushProgress = () => {
+          if (flushQueued) return;
+          flushQueued = true;
           writeChain = writeChain
             .then(async () => {
+              flushQueued = false;
               if (epoch !== dataEpoch) return;
               const current = await getState();
               if (epoch !== dataEpoch || pingSignature(current) !== signature) return;
               const stored = current.pings && typeof current.pings === "object" ? current.pings : {};
-              await chrome.storage.local.set({ pings: { ...stored, [key]: ms } });
+              await chrome.storage.local.set({ pings: { ...stored, ...pings } });
             })
-            .catch(() => {});
+            .catch(() => {
+              flushQueued = false;
+            });
+        };
+        const onProgress = (msg) => {
+          const key = String((msg && msg.key) || "");
+          if (!key) return;
+          pings[key] = pingValue(msg.ms);
+          flushProgress();
         };
         let result;
         try {
           result = await callHost(
-            { cmd: "ping", url: PING_URL, targets, timeoutMs: PING_TIMEOUT_MS, stream: true },
+            {
+              cmd: "ping",
+              url: PING_URL,
+              targets,
+              budgetMs: PING_BUDGET_MS,
+              timeoutMs: PING_BUDGET_MS,
+              stream: true,
+            },
             timeout,
             onProgress,
           );

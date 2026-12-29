@@ -1,3 +1,5 @@
+![SigilHost Browser](docs/cover-tk.png)
+
 # SigilHost Browser
 
 [Русский](README.md) | [English](README.en.md) | [فارسی (ایران)](README.fa.md) | **Türkmençe (Türkmenistan)** | [简体中文 (中国)](README.zh.md)
@@ -8,7 +10,7 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 
 - Bir düwme bilen birikdirmek we üzmek; giňeltmäniň nyşançasynda ýaşyl `ON` nyşany.
 - Serwerleriň sanawy: bir wagtda 5 setir görünýär, galanlary aýlanyşdyrmak arkaly; salgylar we domenler bolmasa.
-- Ping her serwer arkaly nobat bilen ölçelýär: 300 ms çenli ýaşyl, 600 ms çenli sary, ondan ýokary oranž, gyzyl «jogap ýok» (çäk 15 sekunt).
+- Ähli serwerleriň pingi penjire açylanda awtomatik we bir wagtyň özünde barlanýar: 300 ms çenli ýaşyl, 600 ms çenli sary, ondan ýokary oranž, gyzyl «jogap ýok» (umumy çäk 10 sekunt).
 - «Möhleti gutarýar» we «Trafik» plitkalary, profil ady we abunadan bildiriş.
 - Serweri iş wagtynda çalyşmak we abunanyň her sagatda bir gezek awtomatik täzelenmesi.
 - Abunany iki gezek tassyklaýyş bilen aýyrmak (3 sekunt).
@@ -28,7 +30,7 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 
 1. Chrome panelindäki **SigilHost Browser** nyşançasyna basyň.
 2. Zynjyr nyşançasyna basyň, abuna salgysyny goýuň we «Ýüklemek» düwmesine basyň. Ýüklenenden soň kartoçka ýapylar.
-3. Serwerleriň pingi nobat bilen ölçelýär: setirler barlag barşyna doldurylýar. Serwer saýlaň we «Birikdirmek» düwmesine basyň.
+3. Ping penjire açylanda özi başlaýar we ähli serwerler boýunça bir wagtyň özünde geçýär: setirler jogap gelişine görä doldurylýar, barlagyň hemmesi 10 sekuntdan köp wagt almaýar. Serwer saýlaň we «Birikdirmek» düwmesine basyň.
 4. Profil kartoçkasyndaky tegelek ok abunany täzeleýär, spidometr pingi täzeden barlaýar.
 5. Abuna kartoçkasyndaky «Abunany aýyrmak» çykgydy: ilkinji basyş 3 sekuntlyk tassyklamany açýar, ikinjisi abunany aýyrýar (proksi öçürilýär, Xray duruzylýar).
 6. Sazlamalarda (dişli çarh) dili çalşyp, awtomatik täzelenmegi açyp ýa-da öçürip we täzelenmeleri barlap bolýar.
@@ -54,5 +56,5 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 - Kömekçi `native\build.ps1` skripti bilen ýygnanýar (.NET Framework 4.x-den `csc.exe` gerek), `install.ps1` skripti bilen gurulýar.
 - Reliz üçin arhiw `package.ps1` skripti bilen ýygnanýar → `dist\sigilhostbrowser.zip`.
 - Xray konfigurasiýasyny barlamak: `xray\xray.exe run -test -c <faýl>`.
-- Müşderiniň wersiýasy häzir `1.0.2`, kömekçiniň wersiýasy — `1.0.2`.
+- Müşderiniň wersiýasy häzir `1.0.3`, kömekçiniň wersiýasy — `1.0.3`.
 - Relizler we täzelenme arhiwi [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) sahypasynda çap edilýär.

@@ -932,7 +932,8 @@ async function init() {
     els.subUrl.dataset.dirty = "0";
   }
   render();
-  ensurePings();
+  // При каждом открытии окна расширения автоматически проверяем пинг всех серверов.
+  requestPings();
 }
 
 init().catch((error) => {

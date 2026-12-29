@@ -11,13 +11,16 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
 internal static class Host
 {
-    private const string AppVersion = "1.0.2";
+    private const string AppVersion = "1.0.3";
     private const string HwidValue = "sigilhostbrowser";
+    private const int DefaultPingBudgetMs = 10000;
+    private const int MaxPingBudgetMs = 30000;
     private const int MaxPingTimeoutMs = 15000;
     private const int MaxHostMessageBytes = 900 * 1024;
     private const int MaxFetchBytes = 512 * 1024;
@@ -963,6 +966,7 @@ internal static class Host
 
     private static Dictionary<string, object> PingTargets(Dictionary<string, object> message)
     {
+        var totalWatch = Stopwatch.StartNew();
         CleanupStalePingProcess();
         CleanupStalePingFiles();
         var targets = ReadTargets(message);
@@ -977,16 +981,31 @@ internal static class Host
             return Error("invalid_ping_url", "Некорректный URL теста. Нужен адрес http:// или https://.");
         }
 
-        int timeoutMs = MaxPingTimeoutMs;
+        // Бюджет общий на всю проверку всех серверов, а не на каждый сервер отдельно.
+        int budgetMs = DefaultPingBudgetMs;
+        object rawBudget;
+        if (message.TryGetValue("budgetMs", out rawBudget))
+        {
+            int requestedBudget;
+            if (int.TryParse(Convert.ToString(rawBudget), out requestedBudget) && requestedBudget > 0)
+            {
+                budgetMs = Math.Min(requestedBudget, MaxPingBudgetMs);
+            }
+        }
+        int timeoutMs = budgetMs;
         object rawTimeout;
         if (message.TryGetValue("timeoutMs", out rawTimeout))
         {
-            int requested;
-            if (int.TryParse(Convert.ToString(rawTimeout), out requested) && requested > 0)
+            int requestedTimeout;
+            if (int.TryParse(Convert.ToString(rawTimeout), out requestedTimeout) && requestedTimeout > 0)
             {
-                timeoutMs = Math.Min(requested, MaxPingTimeoutMs);
+                timeoutMs = Math.Min(requestedTimeout, MaxPingTimeoutMs);
             }
         }
+        // Небольшой резерв на остановку xray и очистку временных файлов, чтобы
+        // итоговый ответ укладывался в заявленный бюджет.
+        int cleanupReserveMs = budgetMs > 1000 ? 250 : 0;
+        int measureDeadlineMs = Math.Max(1, budgetMs - cleanupReserveMs);
 
         var uniqueKeys = new List<string>();
         var uniqueOutbounds = new List<Dictionary<string, object>>();
@@ -1120,7 +1139,8 @@ internal static class Host
             }
             catch { }
 
-            if (!WaitForPorts(ports, process, 8000))
+            int startupTimeout = Math.Min(8000, measureDeadlineMs - (int)totalWatch.ElapsedMilliseconds);
+            if (startupTimeout <= 0 || !WaitForPorts(ports, process, startupTimeout))
             {
                 try
                 {
@@ -1132,7 +1152,8 @@ internal static class Host
             }
 
             // Прогрев HttpClient на заведомо закрытом локальном порту, чтобы первый замер не включал JIT.
-            MeasureProxy(GetFreeTcpPort(), testUri, 1000);
+            int warmupTimeout = Math.Min(1000, measureDeadlineMs - (int)totalWatch.ElapsedMilliseconds);
+            if (warmupTimeout > 0) MeasureProxy(GetFreeTcpPort(), testUri, warmupTimeout);
 
             bool stream = false;
             object rawStream;
@@ -1141,22 +1162,49 @@ internal static class Host
                 try { stream = Convert.ToBoolean(rawStream); } catch { stream = false; }
             }
 
-            // Серверы проверяются по очереди: результат каждого сразу отправляется в расширение.
+            // Все серверы проверяются параллельно: общий дедлайн ограничивает всю проверку,
+            // поэтому один медленный сервер не задерживает остальные и не растягивает время.
+            int remainingForTargets = measureDeadlineMs - (int)totalWatch.ElapsedMilliseconds;
+            if (remainingForTargets < 1) remainingForTargets = 1;
+            int perTargetTimeout = Math.Min(timeoutMs, remainingForTargets);
+            var pendingTasks = new List<Task<int>>();
+            var pendingIndices = new List<int>();
+            for (int i = 0; i < uniqueOutbounds.Count; i++)
+            {
+                pendingTasks.Add(MeasureProxyAsync(ports[i], testUri, perTargetTimeout));
+                pendingIndices.Add(i);
+            }
+
             int[] values = new int[uniqueOutbounds.Count];
             for (int i = 0; i < values.Length; i++) values[i] = -1;
             bool clientGone = false;
-            for (int i = 0; i < uniqueOutbounds.Count; i++)
+            while (pendingTasks.Count > 0)
             {
-                int ms = MeasureProxy(ports[i], testUri, timeoutMs);
-                values[i] = ms;
-                results[uniqueKeys[i]] = ms;
+                int remainingMs = measureDeadlineMs - (int)totalWatch.ElapsedMilliseconds;
+                if (remainingMs <= 0) break;
+                Task[] wait = new Task[pendingTasks.Count];
+                for (int i = 0; i < wait.Length; i++) wait[i] = pendingTasks[i];
+                int doneIndex = Task.WaitAny(wait, remainingMs);
+                if (doneIndex < 0 || doneIndex >= pendingTasks.Count) break;
+                int targetIndex = pendingIndices[doneIndex];
+                Task<int> doneTask = pendingTasks[doneIndex];
+                pendingTasks.RemoveAt(doneIndex);
+                pendingIndices.RemoveAt(doneIndex);
+                int ms = -1;
+                try
+                {
+                    if (doneTask.Status == TaskStatus.RanToCompletion) ms = doneTask.Result;
+                }
+                catch { ms = -1; }
+                values[targetIndex] = ms;
+                results[uniqueKeys[targetIndex]] = ms;
                 if (stream)
                 {
                     var progress = new Dictionary<string, object>();
                     progress["progress"] = true;
-                    progress["key"] = uniqueKeys[i];
+                    progress["key"] = uniqueKeys[targetIndex];
                     progress["ms"] = ms;
-                    progress["index"] = i;
+                    progress["index"] = targetIndex;
                     progress["total"] = uniqueOutbounds.Count;
                     try
                     {
@@ -1178,6 +1226,7 @@ internal static class Host
             var extra = new Dictionary<string, object>();
             extra["results"] = results;
             extra["timeoutMs"] = timeoutMs;
+            extra["budgetMs"] = budgetMs;
             return Ok(extra);
         }
         finally
@@ -1295,6 +1344,44 @@ internal static class Host
                 request.Headers.TryAddWithoutValidation("Connection", "close");
                 var watch = Stopwatch.StartNew();
                 using (HttpResponseMessage response = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult())
+                {
+                    watch.Stop();
+                    // Ошибки 4xx/5xx означают, что прокси не достучался до цели (или она недоступна).
+                    if ((int)response.StatusCode >= 400) return -1;
+                    int ms = (int)Math.Round(watch.Elapsed.TotalMilliseconds);
+                    return ms < 1 ? 1 : ms;
+                }
+            }
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    private static async Task<int> MeasureProxyAsync(int localPort, Uri testUri, int timeoutMs)
+    {
+        if (timeoutMs <= 0) return -1;
+        try
+        {
+            var proxy = new WebProxy(new Uri("http://127.0.0.1:" + localPort), false);
+            using (var handler = new HttpClientHandler())
+            using (var client = new HttpClient(handler))
+            using (var cts = new CancellationTokenSource())
+            using (var request = new HttpRequestMessage(HttpMethod.Get, testUri))
+            {
+                handler.Proxy = proxy;
+                handler.UseProxy = true;
+                handler.UseCookies = false;
+                handler.AllowAutoRedirect = false;
+                handler.AutomaticDecompression = DecompressionMethods.None;
+                client.Timeout = TimeSpan.FromMilliseconds(-1);
+                cts.CancelAfter(timeoutMs);
+                request.Headers.TryAddWithoutValidation("User-Agent", "SigilHostBrowser/" + AppVersion);
+                request.Headers.TryAddWithoutValidation("Cache-Control", "no-cache, no-store");
+                request.Headers.TryAddWithoutValidation("Connection", "close");
+                var watch = Stopwatch.StartNew();
+                using (HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
                 {
                     watch.Stop();
                     // Ошибки 4xx/5xx означают, что прокси не достучался до цели (или она недоступна).
