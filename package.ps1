@@ -47,6 +47,14 @@ foreach ($file in @(
   Copy-ProjectPath $file
 }
 
+# В архиве нет папки docs с обложками, поэтому в локальных README убираем строку обложки.
+foreach ($file in @('README.md', 'README.en.md', 'README.fa.md', 'README.tk.md', 'README.zh.md')) {
+  $readmePath = Join-Path $stage $file
+  $text = Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8
+  $text = $text -replace '^!\[SigilHost Browser\]\(docs/cover-[a-z]{2}\.png\)\r?\n\r?\n', ''
+  [System.IO.File]::WriteAllText($readmePath, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
+
 # Расширение целиком
 Copy-ProjectPath 'extension'
 
