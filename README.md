@@ -54,5 +54,5 @@
 - Помощник собирается скриптом `native\build.ps1` (нужен `csc.exe` из .NET Framework 4.x), устанавливается скриптом `install.ps1`.
 - Архив для релиза собирается скриптом `package.ps1` → `dist\sigilhostbrowser.zip`.
 - Проверка конфигурации Xray: `xray\xray.exe run -test -c <файл>`.
-- Версия клиента сейчас `1.0.1`, версия помощника — `1.0.1`.
+- Версия клиента сейчас `1.0.2`, версия помощника — `1.0.2`.
 - Релизы и архив обновлений публикуются на [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest).

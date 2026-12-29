@@ -54,5 +54,5 @@ A free Chrome extension that routes browser traffic through your subscription. W
 - The helper is built by the `native\build.ps1` script (requires `csc.exe` from .NET Framework 4.x) and installed by the `install.ps1` script.
 - The release archive is built by the `package.ps1` script → `dist\sigilhostbrowser.zip`.
 - Checking the Xray configuration: `xray\xray.exe run -test -c <file>`.
-- The current client version is `1.0.1`, and the helper version is `1.0.1`.
+- The current client version is `1.0.2`, and the helper version is `1.0.2`.
 - Releases and update archives are published on [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest).

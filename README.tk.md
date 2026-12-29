@@ -54,5 +54,5 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 - Kömekçi `native\build.ps1` skripti bilen ýygnanýar (.NET Framework 4.x-den `csc.exe` gerek), `install.ps1` skripti bilen gurulýar.
 - Reliz üçin arhiw `package.ps1` skripti bilen ýygnanýar → `dist\sigilhostbrowser.zip`.
 - Xray konfigurasiýasyny barlamak: `xray\xray.exe run -test -c <faýl>`.
-- Müşderiniň wersiýasy häzir `1.0.1`, kömekçiniň wersiýasy — `1.0.1`.
+- Müşderiniň wersiýasy häzir `1.0.2`, kömekçiniň wersiýasy — `1.0.2`.
 - Relizler we täzelenme arhiwi [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) sahypasynda çap edilýär.

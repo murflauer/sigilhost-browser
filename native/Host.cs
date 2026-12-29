@@ -16,7 +16,7 @@ using Microsoft.Win32;
 
 internal static class Host
 {
-    private const string AppVersion = "1.0.1";
+    private const string AppVersion = "1.0.2";
     private const string HwidValue = "sigilhostbrowser";
     private const int MaxPingTimeoutMs = 15000;
     private const int MaxHostMessageBytes = 900 * 1024;
@@ -714,7 +714,8 @@ internal static class Host
             if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return true;
             if (b[0] == 192 && b[1] == 168) return true;
             if (b[0] == 192 && b[1] == 0 && b[2] == 0) return true;
-            if (b[0] == 198 && (b[1] == 18 || b[1] == 19)) return true;
+            // 198.18.0.0/15 не блокируем: TUN-клиенты (Clash, mihomo, sing-box) выдают из него
+            // fake-IP адреса, и иначе загрузка обновлений и geoip/geosite за таким VPN ломается.
             if (b[0] >= 224) return true;
             return false;
         }

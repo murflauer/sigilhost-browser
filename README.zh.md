@@ -54,5 +54,5 @@
 - 本地助手通过脚本 `native\build.ps1` 构建（需要 .NET Framework 4.x 的 `csc.exe`），并通过脚本 `install.ps1` 安装。
 - 发布用压缩包通过脚本 `package.ps1` 构建 → `dist\sigilhostbrowser.zip`。
 - 检查 Xray 配置：`xray\xray.exe run -test -c <file>`。
-- 当前客户端版本为 `1.0.1`，助手版本为 `1.0.1`。
+- 当前客户端版本为 `1.0.2`，助手版本为 `1.0.2`。
 - 发布版本和更新压缩包发布在 [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) 页面。
