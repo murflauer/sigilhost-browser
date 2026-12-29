@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=380" />
+    <title>SigilHost Browser</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="stage">
+      <div class="shell">
+        <header class="topbar">
+          <div class="brand">
+            <img src="assets/logo.svg" alt="" class="brand-logo" width="28" height="28" />
+            <span class="brand-name">sigilhost</span>
+            <span class="brand-chip">browser</span>
+          </div>
+          <div class="topbar-actions">
+            <button
+              class="icon-btn"
+              id="settingsBtn"
+              type="button"
+              aria-label="Настройки"
+              title="Настройки"
+              data-i18n-aria="settings"
+              data-i18n-title="settings"
+              aria-haspopup="dialog"
+              aria-controls="settingsModal"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+            <button
+              class="icon-btn"
+              id="subToggle"
+              type="button"
+              aria-label="Ссылка подписки"
+              title="Ссылка подписки"
+              data-i18n-aria="subLink"
+              data-i18n-title="subLink"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="card profile-card">
+            <div class="profile-head">
+              <div class="profile-text">
+                <h1 class="profile-name" id="profileName" data-i18n="profileConnecting">Подключение</h1>
+              </div>
+              <div class="profile-actions">
+                <button class="icon-btn" id="refreshBtn" type="button" aria-label="Обновить подписку" title="Обновить подписку" data-i18n-aria="refreshSub" data-i18n-title="refreshSub" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                </button>
+                <button class="icon-btn" id="pingBtn" type="button" aria-label="Проверить пинг" title="Проверить пинг" data-i18n-aria="pingServers" data-i18n-title="pingServers" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 14l4-4" />
+                    <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="tiles">
+              <div class="tile tile-pink">
+                <div class="tile-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="5" width="16" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M4 11h16" />
+                  </svg>
+                  <span data-i18n="tileExpires">Истекает</span>
+                </div>
+                <div class="tile-value" id="tileExpire">—</div>
+              </div>
+              <div class="tile tile-yellow">
+                <div class="tile-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 3v18M3 7l4 -4l4 4" />
+                    <path d="M17 21v-18M13 17l4 4l4 -4" />
+                  </svg>
+                  <span data-i18n="tileTraffic">Трафик</span>
+                </div>
+                <div class="tile-value" id="tileTraffic">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card sub-card" id="subCard" hidden>
+            <div class="sub-head">
+              <label class="field-label" for="subUrl" data-i18n="subLink">Ссылка подписки</label>
+              <button class="link-danger" id="deleteBtn" type="button" hidden>Удалить подписку</button>
+            </div>
+            <div class="input-row">
+              <input
+                class="text-input"
+                id="subUrl"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://example.com/sub/..."
+              />
+              <button class="btn btn-soft" id="loadBtn" type="button">Загрузить</button>
+            </div>
+            <p class="sub-warn" id="subWarn" role="note" data-i18n="httpWarn" hidden></p>
+          </section>
+
+          <div class="notice" id="notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+          <section class="card servers-card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="serverTitle">Сервер</h2>
+              <span class="section-meta" id="serverMeta">не выбран</span>
+            </div>
+            <div class="server-list" id="serverList" role="listbox" aria-label="Серверы подписки" data-i18n-aria="serverListLabel"></div>
+            <p class="empty-servers" id="emptyServers">Серверы появятся после загрузки подписки.</p>
+          </section>
+
+          <button class="connect-btn" id="connectBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 6a7.75 7.75 0 1 0 10 0" />
+              <path d="M12 4v8" />
+            </svg>
+            <span id="connectLabel">Подключить</span>
+          </button>
+        </main>
+      </div>
+
+      <div class="modal-overlay" id="settingsModal" hidden>
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+          <div class="modal-head">
+            <h2 class="modal-title" id="settingsTitle" data-i18n="settingsTitle">Настройки</h2>
+            <button class="icon-btn modal-close" id="settingsClose" type="button" aria-label="Закрыть" title="Закрыть" data-i18n-aria="close" data-i18n-title="close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="versionLabel">Версия программы</span>
+              <span class="setting-value" id="settingsVersion">1.0.0</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="coreLabel">Ядро</span>
+              <span class="setting-value" id="settingsCore">Xray-core</span>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingsLang" data-i18n="languageLabel">Язык</label>
+              <select class="lang-select" id="settingsLang" aria-label="Язык" data-i18n-aria="languageLabel"></select>
+            </div>
+            <div class="setting-row setting-row-stack">
+              <div class="setting-toggle-row">
+                <label class="setting-label" for="settingsAutoUpdate" data-i18n="autoUpdateLabel">Обновлять клиент</label>
+                <label class="switch">
+                  <input type="checkbox" id="settingsAutoUpdate" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+              <p class="setting-hint" data-i18n="autoUpdateHint">Проверять обновления в фоне и устанавливать новую версию автоматически.</p>
+            </div>
+            <div class="update-panel">
+              <div class="update-actions">
+                <button class="btn btn-soft" id="checkUpdateBtn" type="button" data-i18n="checkUpdates">Проверить обновления</button>
+                <button class="btn btn-accent" id="installUpdateBtn" type="button" hidden data-i18n="updateNow">Обновить</button>
+              </div>
+              <p class="update-status" id="updateStatus" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

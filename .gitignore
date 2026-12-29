@@ -1,0 +1,18 @@
+# Сборка и релизные архивы
+dist/
+*.zip
+
+# Базы geoip/geosite скачиваются из подписки при запуске
+xray/geoip.dat
+xray/geoip.dat.tmp
+xray/geosite.dat
+xray/geosite.dat.tmp
+
+# Создаётся install.ps1 локально: содержит абсолютный путь к папке проекта
+native/com.sigilhost.xray.json
+
+# Прочее
+README2.md
+*.log
+Thumbs.db
+desktop.ini
