@@ -18,7 +18,7 @@ A free Chrome extension that routes browser traffic through your subscription. W
 
 ## Installation
 
-1. Download `sigilhostbrowser.zip` and unzip the archive to a convenient folder.
+1. [Download `sigilhostbrowser.zip`](https://github.com/murflauer/sigilhost-browser/releases/latest) and unzip the archive to a convenient folder.
 2. Run `install.cmd` from the unzipped folder. The script registers the local helper for Chrome, Edge, and Chromium.
 3. Open `chrome://extensions` and enable "Developer mode".
 4. Click "Load unpacked" and select the `extension` folder from the unzipped archive.
@@ -40,7 +40,7 @@ A free Chrome extension that routes browser traffic through your subscription. W
 - The subscription and settings are stored in `chrome.storage.local`; HWID and logs are stored in `%LOCALAPPDATA%\SigilHostBrowser`.
 - HWID headers (`x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`) are sent to all subscriptions; servers without HWID support ignore them. `x-hwid` is always `sigilhostbrowser`, so `hwid.txt` does not affect the device limit.
 - Routing and `geoip`/`geosite` databases are taken from the subscription automatically; if there are no links to the databases, the helper creates working stubs. This section is not shown in settings.
-- Client auto-update works via GitHub Releases; how to enable it is described in [README2.md](README2.md).
+- Client auto-update works via GitHub Releases; it can be turned on or off in the extension settings.
 
 ## Uninstallation
 
@@ -55,4 +55,4 @@ A free Chrome extension that routes browser traffic through your subscription. W
 - The release archive is built by the `package.ps1` script → `dist\sigilhostbrowser.zip`.
 - Checking the Xray configuration: `xray\xray.exe run -test -c <file>`.
 - The current client version is `1.0.0`, and the helper version is `1.0`.
-- Details about releases and auto-update are in [README2.md](README2.md).
+- Releases and update archives are published on [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest).

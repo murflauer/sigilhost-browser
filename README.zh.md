@@ -18,7 +18,7 @@
 
 ## 安装
 
-1. 下载 `sigilhostbrowser.zip` 并将压缩包解压到任意方便的位置。
+1. 下载 [`sigilhostbrowser.zip`](https://github.com/murflauer/sigilhost-browser/releases/latest) 并将压缩包解压到任意方便的位置。
 2. 从解压后的文件夹中运行 `install.cmd`。该脚本会为 Chrome、Edge 和 Chromium 注册本地助手。
 3. 打开 `chrome://extensions` 并开启「开发者模式」。
 4. 点击「加载已解压的扩展程序」，然后选择解压后文件夹中的 `extension` 文件夹。
@@ -40,7 +40,7 @@
 - 订阅和设置保存在 `chrome.storage.local` 中；HWID 和日志保存在 `%LOCALAPPDATA%\SigilHostBrowser` 中。
 - HWID 请求头（`x-hwid`、`x-device-os`、`x-ver-os`、`x-device-model`）会发送到所有订阅；不支持 HWID 的服务器会忽略它们。`x-hwid` 始终为 `sigilhostbrowser`，因此 `hwid.txt` 不会影响设备数量限制。
 - 路由和 `geoip`/`geosite` 数据库会自动从订阅中获取；如果没有数据库链接，助手会创建可用的占位文件。设置中不显示这一部分。
-- 客户端自动更新通过 GitHub Releases 实现；如何开启请参阅 [README2.md](README2.md)。
+- 客户端自动更新通过 GitHub Releases 实现；可在扩展设置中开启或关闭。
 
 ## 卸载
 
@@ -55,4 +55,4 @@
 - 发布用压缩包通过脚本 `package.ps1` 构建 → `dist\sigilhostbrowser.zip`。
 - 检查 Xray 配置：`xray\xray.exe run -test -c <file>`。
 - 当前客户端版本为 `1.0.0`，助手版本为 `1.0`。
-- 有关发布和自动更新的详细信息，请参阅 [README2.md](README2.md)。
+- 发布版本和更新压缩包发布在 [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) 页面。

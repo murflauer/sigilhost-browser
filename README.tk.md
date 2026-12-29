@@ -18,7 +18,7 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 
 ## Gurnama
 
-1. `sigilhostbrowser.zip` faýlyny ýükläp alyň we arhiwi amatly papka açyň.
+1. [`sigilhostbrowser.zip`](https://github.com/murflauer/sigilhost-browser/releases/latest) faýlyny ýükläp alyň we arhiwi amatly papka açyň.
 2. Arhiwden açylan papkadan `install.cmd` faýlyny işlediň. Skript Chrome, Edge we Chromium üçin ýerli kömekçini hasaba alar.
 3. `chrome://extensions` sahypasyny açyň we «Dörediji režimi» açyň.
 4. «Arassalanmadyk giňeltmäni ýüklemek» düwmesine basyň we arhiwden açylan papkanyň içindäki `extension` papkasyny saýlaň.
@@ -40,7 +40,7 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 - Abuna we sazlamalar `chrome.storage.local`-da saklanýar; HWID we žurnallar — `%LOCALAPPDATA%\SigilHostBrowser`-da.
 - HWID sözbaşylary (`x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`) ähli abunalara iberilýär; HWID goldamaýan serwerler olary äsgermez. `x-hwid` hemişe `sigilhostbrowser` bolýar, şonuň üçin `hwid.txt` enjam çägine täsir etmeýär.
 - Marşrutlaşdyryş we `geoip`/`geosite` bazalary abunadan awtomatik alynýar; bazalara çykgytlar bolmasa, kömekçi işleýän stub döredýär. Sazlamalarda bu bölüm görkezilmeýär.
-- Müşderiniň awtomatik täzelenmesi GitHub Releases arkaly işleýär; ony nädip açmaly — [README2.md](README2.md) faýlynda.
+- Müşderiniň awtomatik täzelenmesi GitHub Releases arkaly işleýär; ony giňeltmäniň sazlamalarynda açyp ýa-da öçürip bolýar.
 
 ## Aýyrmak
 
@@ -55,4 +55,4 @@ Chrome üçin mugt giňeltme bolup, ol brauzeriň traffigini siziň abunaňyz ar
 - Reliz üçin arhiw `package.ps1` skripti bilen ýygnanýar → `dist\sigilhostbrowser.zip`.
 - Xray konfigurasiýasyny barlamak: `xray\xray.exe run -test -c <faýl>`.
 - Müşderiniň wersiýasy häzir `1.0.0`, kömekçiniň wersiýasy — `1.0`.
-- Relizler we awtomatik täzelenme baradaky jikme-jiklikler — [README2.md](README2.md) faýlynda.
+- Relizler we täzelenme arhiwi [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) sahypasynda çap edilýär.
