@@ -1,6 +1,9 @@
 ﻿$ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
+# Файлы из скачанного архива помечены как «из интернета»: снимаем метку, чтобы Windows
+# не показывала предупреждение безопасности при запуске помощника и xray.exe.
+Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 $extensionManifest = Join-Path $root 'extension\manifest.json'
 $hostExe = Join-Path $root 'native\SigilHostXrayHost.exe'
 

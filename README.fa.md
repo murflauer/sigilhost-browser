@@ -54,5 +54,5 @@
 - دستیار با اسکریپت `native\build.ps1` ساخته می‌شود (`csc.exe` از .NET Framework 4.x لازم است) و با اسکریپت `install.ps1` نصب می‌شود.
 - آرشیو انتشار با اسکریپت `package.ps1` → `dist\sigilhostbrowser.zip` ساخته می‌شود.
 - بررسی پیکربندی Xray: `xray\xray.exe run -test -c <file>`.
-- نسخهٔ کلاینت اکنون `1.0.0` و نسخهٔ دستیار `1.0` است.
+- نسخهٔ کلاینت اکنون `1.0.1` و نسخهٔ دستیار `1.0.1` است.
 - انتشارها و آرشیو به‌روزرسانی در [GitHub Releases](https://github.com/murflauer/sigilhost-browser/releases/latest) منتشر می‌شوند.

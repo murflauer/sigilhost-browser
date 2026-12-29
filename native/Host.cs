@@ -16,7 +16,7 @@ using Microsoft.Win32;
 
 internal static class Host
 {
-    private const string AppVersion = "1.0.0";
+    private const string AppVersion = "1.0.1";
     private const string HwidValue = "sigilhostbrowser";
     private const int MaxPingTimeoutMs = 15000;
     private const int MaxHostMessageBytes = 900 * 1024;
@@ -35,6 +35,8 @@ internal static class Host
     private static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr hObject);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool DeleteFileW(string lpFileName);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct JOBOBJECT_BASIC_LIMIT_INFORMATION
@@ -91,6 +93,10 @@ internal static class Host
         {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             Directory.CreateDirectory(DataDir);
+            // Файлы из скачанного архива помечаются Windows как «из интернета», и тогда
+            // ShellExecute показывает предупреждение безопасности при каждом запуске xray.exe.
+            StripMarkOfTheWeb(XrayExe);
+            StripMarkOfTheWeb(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SigilHostXrayHost.exe"));
             Dictionary<string, object> message = ReadMessage();
             if (message == null) return 0;
             Dictionary<string, object> response;
@@ -113,6 +119,18 @@ internal static class Host
             try { WriteMessage(Error("fatal", ex.Message)); } catch { }
         }
         return 0;
+    }
+
+    private static void StripMarkOfTheWeb(string path)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(path) && File.Exists(path)) DeleteFileW(path + ":Zone.Identifier");
+        }
+        catch
+        {
+            // метки могло не быть или файл занят — запуск всё равно продолжится
+        }
     }
 
     private static Dictionary<string, object> Handle(Dictionary<string, object> message)
@@ -1462,6 +1480,7 @@ internal static class Host
         "    Start-Sleep -Milliseconds 700",
         "  }",
         "}",
+        "if ($ok) { Get-ChildItem -LiteralPath $Target -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue }",
         "$at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()",
         "$result = [ordered]@{ ok = $ok; version = $Version; at = $at }",
         "$json = $result | ConvertTo-Json -Compress",
